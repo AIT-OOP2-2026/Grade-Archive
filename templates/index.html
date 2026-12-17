@@ -49,6 +49,9 @@
       maxBarThickness: 40
     }));
 
+    // 教科が増えても全部の名前が読めるように、教科の数で高さを決める
+    document.getElementById('subjectChart').parentElement.style.height = `${subjectStats.length * 30 + 100}px`;
+
     new Chart(document.getElementById('subjectChart'), {
       type: 'bar',
       data: {
@@ -57,6 +60,7 @@
       },
       options: {
         indexAxis: 'y',
+        maintainAspectRatio: false,
         scales: {
           x: { stacked: true, max: 100, title: { display: true, text: '割合（%）' } },
           y: { stacked: true }
