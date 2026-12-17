@@ -12,5 +12,23 @@
       <li><a href="{{ url_for('product.list') }}">製品</a></li>
       <li><a href="{{ url_for('order.list') }}">注文</a></li>
     </ul>
+    <!-- 教科ごとの評価の割合 -->
+     <h2>教科ごとの評価の割合</h2>
+     <canvas id="subjectChart"></canvas>
+
+     <!-- GPAと単位数の散布図 -->
+      <h2>GPAと単位数</h2>
+      <canvas id="gpaChart"></canvas>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+      
+      <!-- 教科ごとの評価の割合のグラフ -->
+       <script>
+       const subjectStats = {{ subject_stats | tojson }};
+       </script>
+       
+       <!-- GPAと単位数のグラフ -->
+        <script>
+        const gpaStats = {{ gpa_stats | tojson }};
+        </script>
 </body>
 </html>
