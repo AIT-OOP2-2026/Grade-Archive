@@ -35,8 +35,7 @@
     const maxCredits = gpaStats.length
       ? Math.max(...gpaStats.map((point) => point.y))
       : 0;
-    const yMax = Math.max(10, Math.ceil((maxCredits + 1) / 10) * 10);
-    const yStep = maxCredits > 50 ? 10 : maxCredits > 20 ? 5 : 1;
+    const yMax = Math.max(20, Math.ceil((maxCredits + 1) / 10) * 10);
 
     new Chart(document.getElementById('gpaChart'), {
       type: 'scatter',
@@ -58,7 +57,11 @@
             title: { display: true, text: '取得単位数' },
             min: 0,
             max: yMax,
-            ticks: { stepSize: yStep }
+            ticks: {
+              stepSize: 10,
+              precision: 0,
+              callback: (value) => Number.isInteger(value) ? value : ''
+            }
           }
         },
         plugins: {
