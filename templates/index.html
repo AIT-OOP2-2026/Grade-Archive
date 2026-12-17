@@ -62,6 +62,9 @@
       ? Math.max(...gpaStats.map((point) => point.y))
       : 0;
     const yMax = Math.max(20, Math.ceil((maxCredits + 1) / 10) * 10);
+    const maxGpa = gpaStats.length
+      ? Math.max(...gpaStats.map((point) => point.x))
+      : 0;
 
     new Chart(document.getElementById('gpaChart'), {
       type: 'scatter',
@@ -69,7 +72,19 @@
         datasets: [{
           label: 'ユーザー',
           data: gpaStats,
-          pointRadius: 6
+          pointStyle: gpaStats.map((point) =>
+            point.x === maxGpa ? 'star' : 'circle'
+          ),
+          pointRadius: gpaStats.map((point) =>
+            point.x === maxGpa ? 12 : 6
+          ),
+          backgroundColor: gpaStats.map((point) =>
+            point.x === maxGpa ? '#ffd700' : '#e53935'
+          ),
+          borderColor: gpaStats.map((point) =>
+            point.x === maxGpa ? '#f9a825' : '#b71c1c'
+          ),
+          borderWidth: 1
         }]
       },
       options: {
