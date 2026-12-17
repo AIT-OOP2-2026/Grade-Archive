@@ -13,6 +13,10 @@
         <li>成績の編集</li>
     </ul>
 
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
+
     <form action="{{ url_for('grade.edit', grade_id=grade.id) }}" method="post">
         <label>ユーザー: 
             <select name="user_id" required>
