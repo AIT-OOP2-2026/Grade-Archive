@@ -13,7 +13,8 @@
       <li><a href="{{ url_for('subject.list') }}">教科</a></li>
       <li><a href="{{ url_for('grade.list') }}">成績</a></li>
     </ul>
-        <!-- 教科ごとの評価の割合 -->
+
+    <!-- 教科ごとの評価の割合 -->
     <h2>教科ごとの評価の割合</h2>
     <canvas id="subjectChart"></canvas>
 
@@ -31,6 +32,39 @@
     <!-- GPAと単位数のグラフ -->
     <script>
     const gpaStats = {{ gpa_stats | tojson }};
+    new Chart(document.getElementById('gpaChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'ユーザー',
+          data: gpaStats,
+          pointRadius: 6
+        }]
+      },
+      options: {
+        scales: {
+          x: {
+            title: { display: true, text: 'GPA' },
+            min: 0,
+            max: 4
+          },
+          y: {
+            title: { display: true, text: '取得単位数' },
+            min: 0,
+            max: 130,
+            ticks: { stepSize: 10 }
+          }
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (context) =>
+                `${context.raw.label}: GPA ${context.raw.x}, ${context.raw.y}単位`
+            }
+          }
+        }
+      }
+    });
     </script>
 </body>
 </html>
