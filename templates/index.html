@@ -15,7 +15,9 @@
     </ul>
         <!-- 教科ごとの評価の割合 -->
     <h2>教科ごとの評価の割合</h2>
-    <canvas id="subjectChart"></canvas>
+    <div style="max-width: 800px;">
+        <canvas id="subjectChart"></canvas>
+    </div>
 
     <!-- GPAと単位数の散布図 -->
     <h2>GPAと単位数</h2>
@@ -26,6 +28,30 @@
     <!-- 教科ごとの評価の割合のグラフ -->
     <script>
     const subjectStats = {{ subject_stats | tojson }};
+        // 1つの評価につき、色と教科ごとの割合（%）を用意する
+    const rates = ['不可', '可', '良', '優', '秀'];
+    const colors = ['#d9534f', '#cfe2f3', '#9fc5e8', '#5b9bd5', '#1f4e79'];
+    const subjectDatasets = rates.map((rate, i) => ({
+      label: rate,
+      data: subjectStats.map(s => s.counts[rate] / s.total * 100),
+      backgroundColor: colors[i],
+      maxBarThickness: 40
+    }));
+
+    new Chart(document.getElementById('subjectChart'), {
+      type: 'bar',
+      data: {
+        labels: subjectStats.map(s => `${s.name}（${s.total}人）`),
+        datasets: subjectDatasets
+      },
+      options: {
+        indexAxis: 'y',
+        scales: {
+          x: { stacked: true, max: 100, title: { display: true, text: '割合（%）' } },
+          y: { stacked: true }
+        }
+      }
+    });
     </script>
 
     <!-- GPAと単位数のグラフ -->
