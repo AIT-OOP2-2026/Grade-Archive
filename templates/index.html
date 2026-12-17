@@ -180,6 +180,8 @@
       return canvas;
     }
 
+    const starImage = makeStarImage();
+    const triangleImage = makeTriangleImage();
     const heartImage = makeHeartImage();
     const starPoints = gpaStats.filter((point) => point.x === maxGpa);
     const trianglePoints = gpaStats.filter((point) => point.y === maxCredits);
@@ -249,14 +251,14 @@
           {
             label: 'GPAが一番高い人',
             data: starPoints,
-            pointStyle: makeStarImage(),
+            pointStyle: starImage,
             pointRadius: 8,
             order: 2
           },
           {
             label: '単位数が一番多い人',
             data: trianglePoints,
-            pointStyle: makeTriangleImage(),
+            pointStyle: triangleImage,
             pointRadius: 8,
             order: 2
           },
@@ -288,6 +290,47 @@
           }
         },
         plugins: {
+          legend: {
+            onClick: () => {},
+            labels: {
+              usePointStyle: true,
+              pointStyleWidth: 18,
+              generateLabels: () => [
+                {
+                  text: 'ユーザー',
+                  pointStyle: 'circle',
+                  fillStyle: '#e53935',
+                  strokeStyle: '#b71c1c',
+                  lineWidth: 1,
+                  datasetIndex: 0
+                },
+                {
+                  text: 'GPAが一番高い人',
+                  pointStyle: starImage,
+                  fillStyle: '#ffd700',
+                  strokeStyle: '#f9a825',
+                  lineWidth: 1,
+                  datasetIndex: 1
+                },
+                {
+                  text: '単位数が一番多い人',
+                  pointStyle: triangleImage,
+                  fillStyle: '#2e9e4f',
+                  strokeStyle: '#1b6b34',
+                  lineWidth: 1,
+                  datasetIndex: 2
+                },
+                {
+                  text: '自分',
+                  pointStyle: heartImage,
+                  fillStyle: '#ff4081',
+                  strokeStyle: '#c2185b',
+                  lineWidth: 1,
+                  datasetIndex: 3
+                }
+              ]
+            }
+          },
           tooltip: {
             callbacks: {
               label: (context) => {
