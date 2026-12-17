@@ -32,6 +32,12 @@
     <!-- GPAと単位数のグラフ -->
     <script>
     const gpaStats = {{ gpa_stats | tojson }};
+    const maxCredits = gpaStats.length
+      ? Math.max(...gpaStats.map((point) => point.y))
+      : 0;
+    const yMax = Math.max(10, Math.ceil((maxCredits + 1) / 10) * 10);
+    const yStep = maxCredits > 50 ? 10 : maxCredits > 20 ? 5 : 1;
+
     new Chart(document.getElementById('gpaChart'), {
       type: 'scatter',
       data: {
@@ -51,8 +57,8 @@
           y: {
             title: { display: true, text: '取得単位数' },
             min: 0,
-            max: 130,
-            ticks: { stepSize: 10 }
+            max: yMax,
+            ticks: { stepSize: yStep }
           }
         },
         plugins: {
