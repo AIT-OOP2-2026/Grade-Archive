@@ -4,6 +4,41 @@
     <meta charset="UTF-8">
     <title>Grade Archive</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+    <style>
+        .my-input-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            border: 2px solid #ff8fb3;
+            background-color: #fff5f8;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 8px 0 16px;
+        }
+        .my-input-title {
+            font-weight: bold;
+            color: #c2185b;
+        }
+        .my-input-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+        .my-input-field input {
+            width: 90px;
+            padding: 8px 10px;
+            font-size: 16px;
+            border: 2px solid #ff8fb3;
+            border-radius: 8px;
+            background-color: #ffffff;
+        }
+        .my-input-field input:focus {
+            outline: none;
+            border-color: #ff4081;
+        }
+    </style>
 </head>
 <body>
     <h1>Grade Archive</h1>
@@ -15,27 +50,25 @@
     </ul>
 
     <!-- 教科ごとの評価の割合 -->
-    <h2>教科ごとの評価の割合</h2>
-    <div style="max-width: 70dvw;">
+    <h2>教科ごとの評価の割合（不可が少ない順）</h2>
+    <div style="max-width: 800px;">
         <canvas id="subjectChart"></canvas>
     </div>
 
     <!-- GPAと単位数の散布図 -->
-    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-        <h2>GPAと単位数</h2>
-        <label>
-            自分のGPA
-            <input id="myGpa" type="number" min="0" max="4" step="0.01" placeholder="例: 3.20" style="width: 80px;">
+    <h2>GPAと単位数</h2>
+    <div class="my-input-box">
+        <span class="my-input-title">♥ 自分の位置を表示</span>
+        <label class="my-input-field">
+            GPA
+            <input id="myGpa" type="number" min="0" max="4" step="0.01" placeholder="例: 3.20">
         </label>
-        <label>
-            自分の単位数
-            <input id="myCredits" type="number" min="0" step="1" placeholder="例: 40" style="width: 80px;">
+        <label class="my-input-field">
+            単位数
+            <input id="myCredits" type="number" min="0" step="1" placeholder="例: 40">
         </label>
     </div>
-    <div style="max-width: 70dvw;">
-        <canvas id="gpaChart"></canvas>
-    </div>
-    
+    <canvas id="gpaChart"></canvas>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 
@@ -147,6 +180,7 @@
       return canvas;
     }
 
+    const heartImage = makeHeartImage();
     const starPoints = gpaStats.filter((point) => point.x === maxGpa);
     const trianglePoints = gpaStats.filter((point) => point.y === maxCredits);
     const normalPeople = gpaStats.filter(
@@ -186,6 +220,18 @@
       }
     };
 
+    // 自分のハートを一番手前に描き直す
+    const heartFrontPlugin = {
+      id: 'heartFrontPlugin',
+      afterDatasetsDraw(chart) {
+        const meta = chart.getDatasetMeta(3);
+        const ctx = chart.ctx;
+        meta.data.forEach((element) => {
+          ctx.drawImage(heartImage, element.x - 9, element.y - 9, 18, 18);
+        });
+      }
+    };
+
     const gpaChart = new Chart(document.getElementById('gpaChart'), {
       type: 'scatter',
       data: {
@@ -197,25 +243,29 @@
             pointRadius: normalPoints.map((point) => point.count > 1 ? 11 : 6),
             backgroundColor: '#e53935',
             borderColor: '#b71c1c',
-            borderWidth: 1
+            borderWidth: 1,
+            order: 3
           },
           {
             label: 'GPAが一番高い人',
             data: starPoints,
             pointStyle: makeStarImage(),
-            pointRadius: 8
+            pointRadius: 8,
+            order: 2
           },
           {
             label: '単位数が一番多い人',
             data: trianglePoints,
             pointStyle: makeTriangleImage(),
-            pointRadius: 8
+            pointRadius: 8,
+            order: 2
           },
           {
             label: '自分',
             data: [],
-            pointStyle: makeHeartImage(),
-            pointRadius: 9
+            pointStyle: heartImage,
+            pointRadius: 9,
+            order: 1
           }
         ]
       },
@@ -251,7 +301,7 @@
           }
         }
       },
-      plugins: [countPlugin]
+      plugins: [countPlugin, heartFrontPlugin]
     });
 
     // 自分のGPAと単位数を入力したら、ハートをその場所に表示する
